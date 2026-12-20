@@ -571,6 +571,103 @@ body.revelando .cuenta-texto { animation: subir .6s ease 1.75s both; }
 
 .btn[hidden] { display: none !important; }
 
+/* =====================================================
+   TRINEO DE PAPÁ NOEL
+   ===================================================== */
+.trineo {
+  position: absolute; top: 140px; left: 0; z-index: 0; pointer-events: none;
+  transform: translateX(-340px); opacity: 0;
+  filter: drop-shadow(0 0 10px rgba(255, 230, 160, .7));
+}
+.trineo.volando { animation: trineoCruza 9s linear forwards; }
+.trineo .trineo-sube { animation: trineoOndula 2.2s ease-in-out infinite alternate; }
+.trineo .reno { animation: renoGalopa .45s ease-in-out infinite alternate; transform-origin: center; }
+.trineo .reno:nth-child(2) { animation-delay: .2s; }
+@keyframes trineoCruza {
+  0%   { transform: translateX(-340px) translateY(40px) rotate(-6deg); opacity: 0; }
+  8%   { opacity: 1; }
+  50%  { transform: translateX(50vw) translateY(-20px) rotate(-2deg); }
+  92%  { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 40px)) translateY(-70px) rotate(-8deg); opacity: 0; }
+}
+@keyframes trineoOndula { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+@keyframes renoGalopa { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+.chispa {
+  position: absolute; z-index: 0; width: 6px; height: 6px; margin: -3px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 25%, #ffe08a 50%, transparent 72%);
+  animation: chispaCae 1.4s ease-out forwards;
+}
+@keyframes chispaCae { to { transform: translate(var(--dx), 40px) scale(.2); opacity: 0; } }
+
+/* =====================================================
+   CONTADOR EN VIVO
+   ===================================================== */
+.en-vivo {
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; font-size: .9rem;
+  background: rgba(196, 30, 58, .18); border: 1px solid rgba(255, 120, 140, .35);
+  padding: 7px 16px; border-radius: 30px;
+}
+.en-vivo b { color: var(--dorado); }
+.en-vivo[hidden] { display: none; }
+.punto-vivo { width: 9px; height: 9px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 0 rgba(255, 77, 94, .7); animation: latidoVivo 1.6s infinite; }
+@keyframes latidoVivo { 70% { box-shadow: 0 0 0 9px rgba(255, 77, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); } }
+
+/* =====================================================
+   PUEBLITO NEVADO
+   ===================================================== */
+.pie { position: relative; margin-top: 110px !important; }
+.pueblito { position: relative; height: 0; max-width: 900px; margin: 0 auto; }
+.pueblito svg { position: absolute; bottom: -86px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.arbol  { left: 6%;  width: 110px; }
+.muneco { left: 30%; width: 84px; bottom: -82px !important; }
+.casita { right: 6%; width: 150px; bottom: -80px !important; }
+.luces-arbol circle { animation: lucesArbol 1.4s ease-in-out infinite alternate; }
+.luces-arbol circle:nth-child(odd) { animation-delay: .7s; }
+@keyframes lucesArbol { from { opacity: .35; } to { opacity: 1; filter: drop-shadow(0 0 4px currentColor); } }
+.brazo { transform-origin: 86px 96px; animation: saludar 1.2s ease-in-out infinite alternate; }
+@keyframes saludar { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+.ventana { animation: ventanaLuz 3s ease-in-out infinite alternate; }
+@keyframes ventanaLuz { from { fill: #ffd36e; } to { fill: #ffb347; } }
+.humo circle { animation: humoSube 3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.humo circle:nth-child(2) { animation-delay: 1.5s; }
+@keyframes humoSube { from { transform: translateY(10px) scale(.5); opacity: .8; } to { transform: translateY(-26px) scale(1.4); opacity: 0; } }
+.pie .colinas { position: relative; z-index: 1; }
+.pueblito { z-index: 2; }
+
+/* =====================================================
+   BIENVENIDA CON EL NOMBRE
+   ===================================================== */
+.bienvenida {
+  position: fixed; inset: 0; z-index: 90; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px;
+  background: radial-gradient(circle at 50% 50%, rgba(233, 185, 73, .25), transparent 50%), rgba(3, 10, 21, .96);
+  animation: aparecerSuave2 .35s ease both;
+}
+.bienvenida[hidden] { display: none; }
+@keyframes aparecerSuave2 { from { opacity: 0; } }
+.bienvenida.saliendo { animation: bienvenidaSale .9s ease forwards; }
+@keyframes bienvenidaSale { to { opacity: 0; } }
+.bienvenida-pre { font-size: clamp(1.1rem, 4.5vw, 1.6rem); color: #fff; letter-spacing: 3px; animation: subir .6s ease .1s both; }
+.bienvenida-sub { font-size: clamp(1rem, 4vw, 1.3rem); opacity: .9; animation: subir .6s ease 1.1s both; }
+.bienvenida-nombre {
+  font-family: 'Mountains of Christmas', cursive; font-weight: 700; line-height: 1;
+  font-size: clamp(4rem, 22vw, 11rem); max-width: 100%; overflow-wrap: anywhere;
+  background: linear-gradient(180deg, #fff6d6, var(--dorado) 55%, #d9962f);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 30px rgba(233, 185, 73, .8));
+  animation: nombreCrece 1.3s cubic-bezier(.2, 1.4, .4, 1) .25s both, nombreBrilla 1.4s ease-in-out 1.5s infinite alternate;
+}
+@keyframes nombreCrece { 0% { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes nombreBrilla { to { filter: drop-shadow(0 0 50px rgba(255, 225, 140, 1)); transform: scale(1.05); } }
+.bienvenida.saliendo .bienvenida-nombre { animation: nombreSube .9s cubic-bezier(.6, 0, .3, 1) forwards; }
+@keyframes nombreSube { to { transform: translateY(-38vh) scale(.35); opacity: 0; } }
+.bienvenida-brillos { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.bienvenida-brillos i {
+  position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 0 20%, #ffe08a 40%, transparent 70%);
+  animation: destello var(--t) ease-out var(--d) infinite;
+}
+
 /* compartir carta abierta */
 .compartir-carta { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; font-family: 'Poppins', sans-serif; line-height: 1.4; }
 .ocultar-de { font-size: .85rem; color: #5a5146; display: flex; align-items: center; gap: 8px; justify-content: center; cursor: pointer; }
@@ -602,6 +699,12 @@ body:not(.entrada) .mi-buzon-flotante { opacity: 0; }
    CELULAR
    ===================================================== */
 @media (max-width: 640px) {
+  .trineo { top: 112px; }
+  .trineo svg { width: 200px; height: 53px; }
+  .arbol { width: 80px; left: 4%; }
+  .muneco { width: 62px; left: 28%; }
+  .casita { width: 108px; right: 4%; }
+  .en-vivo { font-size: .8rem; }
   #guirnalda { height: 170px; }
   .escena { padding: 150px 14px 20px; }
   .luna { display: none; }
@@ -638,6 +741,7 @@ body:not(.entrada) .mi-buzon-flotante { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .trineo { display: none; }
   .letra, body.entrada * { animation-duration: .01ms !important; animation-delay: 0ms !important; }
   .foco::after, .vidrio, .colgante { animation: none !important; }
 }

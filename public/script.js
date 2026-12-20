@@ -381,6 +381,7 @@ $('formCrear').addEventListener('submit', async e => {
     $('irMiBuzon').href = `/?b=${nuevo.slug}`;
     e.target.reset();
     mostrar('pCreado');
+    await bienvenidaNombre(nuevo.nombre);
     confeti();
   } catch (err) {
     aviso('⚠️ ' + err.message);
@@ -676,6 +677,72 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !yaInstalada) {   // iPhone
 }
 
 // =====================================================
+//  BIENVENIDA: el nombre crece en grande al crear el buzón
+// =====================================================
+function bienvenidaNombre(nombre) {
+  return new Promise(listo => {
+    const capa = $('bienvenida');
+    $('bienvenidaNombre').textContent = nombre;
+    let html = '';
+    for (let i = 0; i < 36; i++) {
+      const ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 280;
+      html += `<i style="--x:${(Math.cos(ang) * dist).toFixed(0)}px;--y:${(Math.sin(ang) * dist * 0.7).toFixed(0)}px;--t:${(1 + Math.random()).toFixed(2)}s;--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${(0.6 + Math.random()).toFixed(2)}"></i>`;
+    }
+    $('bienvenidaBrillos').innerHTML = html;
+    capa.classList.remove('saliendo');
+    capa.hidden = false;
+    const cerrar = () => {
+      if (capa.classList.contains('saliendo')) return;
+      capa.classList.add('saliendo');
+      setTimeout(() => { capa.hidden = true; capa.classList.remove('saliendo'); listo(); }, 900);
+    };
+    capa.onclick = cerrar;
+    setTimeout(cerrar, pocoMovimiento ? 600 : 2700);
+  });
+}
+
+// =====================================================
+//  TRINEO DE PAPÁ NOEL (cruza el cielo cada cierto tiempo)
+// =====================================================
+const trineo = $('trineo');
+function vuelaTrineo() {
+  if (pocoMovimiento || document.hidden || trineo.classList.contains('volando')) return;
+  trineo.classList.add('volando');
+  const estela = setInterval(() => {                 // brillitos que va dejando
+    const r = trineo.getBoundingClientRect();
+    if (!r.width) return;
+    const c = document.createElement('i');
+    c.className = 'chispa';
+    c.style.left = (r.left + r.width * 0.78 + window.scrollX) + 'px';
+    c.style.top = (r.top + r.height * 0.75 + window.scrollY) + 'px';
+    c.style.setProperty('--dx', (Math.random() * -40) + 'px');
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1500);
+  }, 70);
+  setTimeout(() => { clearInterval(estela); trineo.classList.remove('volando'); }, 9200);
+}
+setTimeout(vuelaTrineo, 6500);
+setInterval(vuelaTrineo, 32000);
+
+// =====================================================
+//  CONTADOR EN VIVO (buzones y cartitas en total)
+// =====================================================
+async function contadorEnVivo() {
+  try {
+    const { buzones, cartas } = await pedir('/api/estadisticas');
+    if (buzones < 10) return;                        // se muestra cuando ya hay varios
+    const el = $('enVivo');
+    el.hidden = false;
+    const inicio = performance.now();
+    (function subir(t) {                              // los números suben como contador
+      const k = Math.min((t - inicio) / 1500, 1), e = 1 - Math.pow(1 - k, 3);
+      $('enVivoTexto').innerHTML = `Ya hay <b>${Math.round(buzones * e)}</b> buzones y <b>${Math.round(cartas * e)}</b> cartitas esperando la Navidad 🎄`;
+      if (k < 1) requestAnimationFrame(subir);
+    })(inicio);
+  } catch { /* sin contador si falla */ }
+}
+
+// =====================================================
 //  ENTRADA ANIMADA (tipo video)
 // =====================================================
 const intro = $('intro');
@@ -713,6 +780,7 @@ function subIntro(html) { $('introSub').innerHTML = html; $('introSub').classLis
 //  INICIO
 // =====================================================
 (async function iniciar() {
+  introLista.then(contadorEnVivo);
   await arrancar();
   await minIntro;
   terminarIntro();

@@ -94,6 +94,14 @@ app.get('/api/estado', (req, res) => {
   res.json({ hoy: hoy(), proximaApertura: fechaApertura(hoy()) });
 });
 
+// Cuántos buzones y cartas hay en total (solo números, nada privado)
+app.get('/api/estadisticas', ruta(async (req, res) => {
+  const { rows } = await consulta(`SELECT (SELECT COUNT(*) FROM buzones)::int AS buzones,
+                                          (SELECT COUNT(*) FROM mensajes_buzon)::int AS cartas`);
+  res.set('Cache-Control', 'public, max-age=30, s-maxage=60');
+  res.json(rows[0]);
+}));
+
 app.get('/api/tradiciones', ruta(async (req, res) => {
   const { rows } = await consulta('SELECT * FROM tradiciones ORDER BY id');
   res.json(rows);
