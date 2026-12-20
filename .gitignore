@@ -1,0 +1,7 @@
+node_modules/
+.env
+navidad.db
+npm-debug.log*
+.vercel
+.DS_Store
+/navidad/

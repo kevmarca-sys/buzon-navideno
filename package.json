@@ -1,0 +1,18 @@
+{
+  "name": "buzon-navideno",
+  "version": "2.0.0",
+  "description": "Crea tu buzón navideño, compártelo y recibe mensajes que solo tú podrás abrir el 25 de diciembre",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "navidad": "node --env-file-if-exists=.env server.js --navidad",
+    "limpiar": "node --env-file-if-exists=.env scripts/limpiar.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#08152a">
+  <meta name="description" content="{{DESCRIPCION}}">
+  <title>{{TITULO}}</title>
+
+  <!-- Vista previa al compartir en WhatsApp / redes -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Buzón Navideño">
+  <meta property="og:title" content="{{TITULO}}">
+  <meta property="og:description" content="{{DESCRIPCION}}">
+  <meta property="og:image" content="{{URL_BASE}}/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:locale" content="es_EC">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Instalar como app -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Buzón Navideño">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Entrada animada -->
+  <div class="intro" id="intro" role="presentation">
+    <div class="intro-brillos" id="introBrillos" aria-hidden="true"></div>
+    <div class="intro-estrella" aria-hidden="true"></div>
+    <h2 class="intro-titulo" id="introTitulo" aria-label="¡Feliz Navidad!"></h2>
+    <p class="intro-sub" id="introSub"></p>
+    <span class="intro-saltar">Toca para continuar</span>
+  </div>
+
+  <div class="luna" aria-hidden="true"></div>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <div id="guirnalda" aria-hidden="true"></div>
+
+  <main class="escena">
+    <!-- Encabezado (cambia según la pantalla) -->
+    <header class="cabecera">
+      <p class="pre" id="hPre">Buzón navideño</p>
+      <h1 id="hTitulo">¡Feliz Navidad!</h1>
+      <p class="subtitulo" id="hSub"></p>
+      <p class="chip" id="hChip" hidden></p>
+
+      <div class="cuenta" aria-label="Cuenta regresiva para Navidad">
+        <div class="caja"><span id="dias">0</span><small>días</small></div>
+        <div class="caja"><span id="horas">0</span><small>horas</small></div>
+        <div class="caja"><span id="minutos">0</span><small>min</small></div>
+        <div class="caja"><span id="segundos">0</span><small>seg</small></div>
+      </div>
+      <p class="cuenta-texto" id="cuentaTexto">para abrir las cartitas</p>
+    </header>
+
+    <!-- ========== CREAR BUZÓN ========== -->
+    <section class="panel" id="pCrear" hidden>
+      <form id="formCrear" class="hoja" autocomplete="off">
+        <span class="acebo" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></span>
+        <p class="hoja-titulo">Mi buzón navideño</p>
+        <label for="nombreBuzon" class="hoja-texto">¿Cómo te llamas?</label>
+        <input id="nombreBuzon" type="text" maxlength="30" placeholder="Escribe tu nombre" required>
+        <input type="text" name="web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-rojo btn-grande btn-ancho">🎁 Crear mi buzón</button>
+      </form>
+      <a class="enlace-suave" id="yaTengo" hidden href="#">📬 Ya tengo un buzón: ir al mío</a>
+    </section>
+
+    <!-- ========== BUZÓN CREADO: COMPARTIR ========== -->
+    <section class="panel" id="pCreado" hidden>
+      <div class="hoja">
+        <span class="acebo" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></span>
+        <p class="hoja-titulo">¡Compártelo! 👇</p>
+        <p class="hoja-texto">Mientras más personas tengan tu enlace, más cartas recibirás.</p>
+        <div id="creadoCompartir"></div>
+        <button type="button" class="btn btn-oscuro btn-ancho btn-instalar" hidden>📲 Instalar en mi celular</button>
+        <p class="texto-peq ayuda-ios" hidden>📲 En iPhone: toca <b>Compartir</b> ⬆️ y luego <b>«Agregar a inicio»</b> para tenerlo como app.</p>
+        <a class="btn btn-verde btn-grande btn-ancho" id="irMiBuzon" href="#">📬 Ir a mi buzón</a>
+      </div>
+    </section>
+
+    <!-- ========== ESCRIBIR CARTA (visitante) ========== -->
+    <section class="panel" id="pCarta" hidden>
+      <form id="formCarta" class="escritorio" autocomplete="off">
+        <div class="carta-papel">
+          <span class="acebo" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></span>
+          <div class="estampilla" aria-hidden="true">
+            <div class="estampilla-int"><span>🎄</span><small>NAVIDAD <i class="anio"></i></small></div>
+          </div>
+          <div class="matasello" aria-hidden="true"><span>POLO NORTE</span><b>25 DIC</b></div>
+
+          <p class="fecha" id="fechaCarta"></p>
+          <p class="saludo-linea">Querido/a <span class="para-nombre nombre-dueno"></span>,</p>
+
+          <textarea id="mensaje" maxlength="500" required aria-label="Tu mensaje"
+            placeholder="Esta Navidad quiero decirte que…"></textarea>
+
+          <div class="firma">
+            <span>Con cariño,</span>
+            <input id="de" type="text" maxlength="40" placeholder="tu nombre" required aria-label="Tu nombre">
+            <input type="text" name="web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+        </div>
+
+        <div class="colores">
+          <span>Color del sobre:</span>
+          <label class="color rojo"><input type="radio" name="color" value="rojo" checked><i></i></label>
+          <label class="color verde"><input type="radio" name="color" value="verde"><i></i></label>
+          <label class="color dorado"><input type="radio" name="color" value="dorado"><i></i></label>
+          <label class="color azul"><input type="radio" name="color" value="azul"><i></i></label>
+          <span class="contador"><span id="contador">0</span>/500</span>
+        </div>
+        <button type="submit" class="btn btn-rojo btn-grande btn-ancho">💌 Enviar mi cartita</button>
+
+        <div class="sobre-envio rojo" id="sobreEnvio" hidden>
+          <div class="se-papel"></div>
+          <div class="se-solapa"></div>
+          <div class="se-sello">🎄</div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== CARTA ENVIADA ========== -->
+    <section class="panel" id="pEnviado" hidden>
+      <div class="hoja">
+        <span class="acebo" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></span>
+        <div class="sobre-ok" aria-hidden="true">💌</div>
+        <p class="hoja-titulo">¡Tu cartita llegó!</p>
+        <p class="hoja-texto">Está sellada en el buzón de <b class="nombre-dueno"></b>. La podrá abrir el <b>25 de diciembre</b>.</p>
+        <hr class="separador">
+        <p class="hoja-texto">¿Quieres que también te escriban a ti?</p>
+        <button type="button" class="btn btn-rojo btn-grande btn-ancho" id="btnQuieroBuzon">🎁 ¿Quieres crear tu buzón de Navidad?</button>
+        <button type="button" class="btn btn-crema btn-ancho" id="btnOtraCarta">✉️ Escribir otra cartita</button>
+      </div>
+    </section>
+
+    <!-- ========== MI BUZÓN (dueño) ========== -->
+    <section class="panel" id="pDueno" hidden>
+      <div class="hoja">
+        <span class="acebo" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></span>
+        <p class="hoja-titulo">Comparte tu buzón</p>
+        <div id="duenoCompartir"></div>
+        <button type="button" class="btn btn-oscuro btn-ancho btn-instalar" hidden>📲 Instalar en mi celular</button>
+        <p class="texto-peq ayuda-ios" hidden>📲 En iPhone: toca <b>Compartir</b> ⬆️ y luego <b>«Agregar a inicio»</b> para tenerlo como app.</p>
+      </div>
+
+      <h2 class="titulo-seccion">📬 Mis cartas</h2>
+      <p class="estado-buzon" id="estadoBuzon">Cargando cartas…</p>
+      <div class="buzon" id="buzon"></div>
+    </section>
+
+    <!-- ========== NO EXISTE ========== -->
+    <section class="panel" id="pNoExiste" hidden>
+      <button type="button" class="btn btn-rojo btn-grande" id="btnCrearNoExiste">🎁 Crear mi buzón</button>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <svg class="colinas" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,90 C240,20 420,130 720,70 C1000,20 1200,110 1440,60 L1440,160 L0,160 Z" fill="#c9d8ea" opacity=".35"/>
+      <path d="M0,120 C300,70 520,150 820,105 C1080,65 1260,135 1440,105 L1440,160 L0,160 Z" fill="#eef4fb"/>
+    </svg>
+    <p>Hecho con ❤️ por Kevin · Navidad <span class="anio"></span></p>
+  </footer>
+
+  <!-- Leer una carta -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-fondo" data-cerrar></div>
+    <article class="carta-abierta">
+      <button class="cerrar" data-cerrar aria-label="Cerrar">✕</button>
+      <p>Querido/a <b class="nombre-dueno"></b>,</p>
+      <p class="texto" id="mTexto"></p>
+      <p class="firma-modal">Con cariño,<br><b id="mDe"></b></p>
+    </article>
+  </div>
+
+  <div class="aviso" id="aviso" role="status"></div>
+
+  <!-- Música de fondo -->
+  <audio id="musica" src="/musica.mp3" loop preload="auto" autoplay></audio>
+
+  <script src="/script.js"></script>
+</body>
+</html>
