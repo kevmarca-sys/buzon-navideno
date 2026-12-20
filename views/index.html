@@ -138,8 +138,9 @@
         <p class="hoja-titulo">¡Tu cartita llegó!</p>
         <p class="hoja-texto">Está sellada en el buzón de <b class="nombre-dueno"></b>. La podrá abrir el <b>25 de diciembre</b>.</p>
         <hr class="separador">
-        <p class="hoja-texto">¿Quieres que también te escriban a ti?</p>
+        <p class="hoja-texto" id="enviadoPregunta">¿Quieres que también te escriban a ti?</p>
         <button type="button" class="btn btn-rojo btn-grande btn-ancho" id="btnQuieroBuzon">🎁 ¿Quieres crear tu buzón de Navidad?</button>
+        <a class="btn btn-rojo btn-grande btn-ancho" id="btnIrMio" href="#" hidden>📬 Ir a mi buzón</a>
         <button type="button" class="btn btn-crema btn-ancho" id="btnOtraCarta">✉️ Escribir otra cartita</button>
       </div>
     </section>
@@ -181,10 +182,17 @@
       <p>Querido/a <b class="nombre-dueno"></b>,</p>
       <p class="texto" id="mTexto"></p>
       <p class="firma-modal">Con cariño,<br><b id="mDe"></b></p>
+      <div class="compartir-carta">
+        <button type="button" class="btn btn-whatsapp btn-ancho" id="btnCompartirCarta">📲 Compartir en mi estado</button>
+        <label class="ocultar-de"><input type="checkbox" id="ocultarDe"> Ocultar quién me la escribió</label>
+      </div>
     </article>
   </div>
 
   <div class="aviso" id="aviso" role="status"></div>
+
+  <!-- Acceso rápido a mi buzón cuando estoy en el de otra persona -->
+  <a class="mi-buzon-flotante" id="miBuzonFlotante" href="#" hidden>📬 Ir a mi buzón<small id="miBuzonNombre"></small></a>
 
   <!-- Música de fondo -->
   <audio id="musica" src="/musica.mp3" loop preload="auto" autoplay></audio>

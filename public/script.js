@@ -233,14 +233,8 @@ function htmlCompartir(slug, clave) {
       </div>
       <button type="button" class="btn btn-oscuro btn-peq btn-ancho" data-compartir="${escapar(link)}">Compartir en otra app…</button>
       <div class="privado">
-        🔑 <b>Guarda tu buzón para no perderlo.</b> Envíate tu enlace privado a ti mismo en WhatsApp
-        (elige el chat <b>«Tú»</b>). Con él abres tu buzón desde cualquier celular. No se lo pases a nadie.
-        <div class="privado-botones">
-          <a class="btn btn-whatsapp btn-peq" target="_blank" rel="noopener"
-             href="https://wa.me/?text=${encodeURIComponent(`🔑 Mi buzón navideño (es privado, no lo compartas). Aquí leo mis cartitas el 25 de diciembre:
-${enlacePrivado(slug, clave)}`)}">📲 Guardármelo en WhatsApp</a>
-          <button type="button" data-copiar="${escapar(enlacePrivado(slug, clave))}" data-privado>Copiar</button>
-        </div>
+        🔑 <b>Tu enlace privado:</b> con él abres tu buzón desde otro celular o navegador. Guárdalo y no se lo pases a nadie.<br>
+        <button type="button" data-copiar="${escapar(enlacePrivado(slug, clave))}" data-privado>Copiar enlace privado</button>
       </div>
     </div>`;
 }
@@ -297,6 +291,7 @@ if (slugActual && params.get('k')) {
 }
 
 function irACrear(desdeCarta) {
+  $('miBuzonFlotante').hidden = true;
   cabecera(
     'Buzón navideño',
     desdeCarta ? '¡Tu propio buzón!' : '¡Feliz Navidad!',
@@ -308,7 +303,19 @@ function irACrear(desdeCarta) {
   mostrar('pCrear');
 }
 
+// Botón flotante "Ir a mi buzón" cuando estoy viendo el buzón de otra persona
+function mostrarAccesoMiBuzon() {
+  const mio = misBuzones.todos().find(b => !buzon || b.slug !== buzon.slug);
+  const flot = $('miBuzonFlotante');
+  flot.hidden = !mio;
+  if (!mio) return null;
+  flot.href = `/?b=${mio.slug}`;
+  $('miBuzonNombre').textContent = mio.nombre ? ` (${mio.nombre})` : '';
+  return mio;
+}
+
 function irACarta() {
+  mostrarAccesoMiBuzon();
   const n = escapar(buzon.nombre);
   cabecera('Buzón navideño de', buzon.nombre,
     `✉️ Escribe tu cartita de Navidad para <b>${n}</b>.<br>Quedará sellada y la abrirá el <b>25 de diciembre</b> 🎁`,
@@ -317,6 +324,7 @@ function irACarta() {
 }
 
 function irAMiBuzon() {
+  $('miBuzonFlotante').hidden = true;
   cabecera('Tu buzón navideño', `¡Hola, ${buzon.nombre}!`,
     esNavidad() ? '¡Llegó la Navidad! <b>Ya puedes abrir tus cartas</b> 🎄'
                 : 'Comparte tu enlace para que te escriban. Abrirás tus cartas el <b>25 de diciembre</b> 🎁',
@@ -428,6 +436,13 @@ $('formCarta').addEventListener('submit', async e => {
     buzon.total = respuesta.total;
 
     cabecera('Cartita enviada 💌', '¡Gracias!', `Tu cartita ya está en el buzón de <b>${escapar(buzon.nombre)}</b>.`);
+    const mio = mostrarAccesoMiBuzon();          // si ya tiene buzón: ir al suyo en vez de crear otro
+    $('btnQuieroBuzon').hidden = Boolean(mio);
+    $('btnIrMio').hidden = !mio;
+    if (mio) $('btnIrMio').href = `/?b=${mio.slug}`;
+    $('enviadoPregunta').textContent = mio
+      ? '¿Ya compartiste tu buzón? Entra y compártelo para que también te escriban 😉'
+      : '¿Quieres que también te escriban a ti?';
     mostrar('pEnviado');
   }, 2800);
 });
@@ -468,8 +483,152 @@ $('buzon').addEventListener('click', e => {
   if (!carta.abierta) return aviso(`🔒 Paciencia… se abre el ${textoFecha(carta.abre_en)}.`);
   $('mDe').textContent = carta.de;
   $('mTexto').textContent = carta.mensaje;
+  $('ocultarDe').checked = false;
+  cartaAbierta = carta;
   $('modal').hidden = false;
 });
+// =====================================================
+//  COMPARTIR UNA CARTA EN EL ESTADO (como imagen)
+// =====================================================
+let cartaAbierta = null;
+
+function partirLineas(ctx, texto, ancho) {
+  const lineas = [];
+  for (const parrafo of texto.split('\n')) {
+    let linea = '';
+    for (const palabra of parrafo.split(' ')) {
+      const prueba = linea ? linea + ' ' + palabra : palabra;
+      if (ctx.measureText(prueba).width > ancho && linea) { lineas.push(linea); linea = palabra; }
+      else linea = prueba;
+    }
+    lineas.push(linea);
+  }
+  return lineas;
+}
+
+async function imagenCarta(carta, ocultar) {
+  await Promise.all(['700 90px "Mountains of Christmas"', '700 60px Caveat', '400 30px Poppins', '600 30px Poppins']
+    .map(f => document.fonts.load(f).catch(() => {})));
+  const W = 1080, H = 1920;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+
+  // cielo y nieve
+  const cielo = x.createLinearGradient(0, 0, 0, H);
+  cielo.addColorStop(0, '#030a15'); cielo.addColorStop(0.45, '#0a1a2f'); cielo.addColorStop(1, '#16345a');
+  x.fillStyle = cielo; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) {
+    x.globalAlpha = 0.3 + Math.random() * 0.6; x.fillStyle = '#fff';
+    x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 4, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+
+  // guirnalda
+  const n = 5, paso = W / n, yA = 10, yC = 130;
+  const punto = (i, t) => ({ x: i * paso + t * paso, y: (1 - t) ** 2 * yA + 2 * (1 - t) * t * yC + t * t * yA });
+  x.lineCap = 'round';
+  for (const [grosor, color] of [[46, '#0e3d24'], [30, '#1f6b3d'], [14, '#36925a']]) {
+    x.strokeStyle = color; x.lineWidth = grosor; x.beginPath();
+    for (let i = 0; i < n; i++) { x.moveTo(i * paso, yA); x.quadraticCurveTo(i * paso + paso / 2, yC, (i + 1) * paso, yA); }
+    x.stroke();
+  }
+  const colores = ['#ff4040', '#ffc54d', '#4aa8ff', '#fff3c4', '#ff62c3'];
+  let k = 0;
+  for (let i = 0; i < n; i++) for (let t = 0.1; t < 1; t += 0.2) {
+    const p = punto(i, t), col = colores[k++ % 5];
+    x.globalAlpha = 0.35; x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, 26, 0, 7); x.fill();
+    x.globalAlpha = 1; x.beginPath(); x.ellipse(p.x, p.y, 9, 13, 0, 0, 7); x.fill();
+  }
+  for (let i = 0; i <= n; i++) {                       // lazos
+    x.fillStyle = '#c41e3a';
+    x.beginPath(); x.ellipse(i * paso - 22, yA + 10, 26, 17, -0.3, 0, 7); x.fill();
+    x.beginPath(); x.ellipse(i * paso + 22, yA + 10, 26, 17, 0.3, 0, 7); x.fill();
+  }
+
+  // título
+  x.textAlign = 'center';
+  x.fillStyle = '#e9b949'; x.font = '600 34px Poppins';
+  x.fillText('B U Z Ó N   N A V I D E Ñ O', W / 2, 280);
+  const oro = x.createLinearGradient(0, 300, 0, 420);
+  oro.addColorStop(0, '#fff6d6'); oro.addColorStop(0.55, '#e9b949'); oro.addColorStop(1, '#d9962f');
+  x.fillStyle = oro; x.font = '700 104px "Mountains of Christmas"';
+  x.shadowColor = 'rgba(233,185,73,.5)'; x.shadowBlur = 30;
+  x.fillText('Mi cartita de Navidad', W / 2, 400);
+  x.shadowBlur = 0;
+
+  // hoja de papel
+  const px = 90, py = 480, pw = W - 180, ph = 1120;
+  x.save(); x.translate(W / 2, py + ph / 2); x.rotate(-0.012); x.translate(-W / 2, -(py + ph / 2));
+  x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 60; x.shadowOffsetY = 30;
+  x.fillStyle = '#fbf5e6'; x.fillRect(px, py, pw, ph);
+  x.shadowColor = 'transparent';
+  x.fillStyle = 'rgba(200,40,60,.35)'; x.fillRect(px + 80, py, 4, ph);          // margen rojo
+
+  // texto (se achica si la carta es larga)
+  x.textAlign = 'left';
+  const ancho = pw - 160, izq = px + 110;
+  let tam = 62, lineas;
+  do {
+    x.font = `700 ${tam}px Caveat`;
+    lineas = partirLineas(x, carta.mensaje, ancho);
+    if (lineas.length * tam * 1.3 <= ph - 420) break;
+    tam -= 4;
+  } while (tam > 34);
+  const alto = Math.round(tam * 1.3);
+  let y = py + 150;
+  x.strokeStyle = 'rgba(60,100,170,.22)'; x.lineWidth = 2;                   // renglones
+  for (let ry = y + 18; ry < py + ph - 40; ry += alto) { x.beginPath(); x.moveTo(px + 30, ry); x.lineTo(px + pw - 30, ry); x.stroke(); }
+
+  x.fillStyle = '#22304a'; x.font = `700 ${tam + 6}px Caveat`;
+  const saludo = 'Querido/a ';
+  x.fillText(saludo, izq, y);
+  x.fillStyle = '#c41e3a';
+  x.fillText((buzon ? buzon.nombre : '') + ',', izq + x.measureText(saludo).width, y);
+  y += alto * 1.2;
+  x.fillStyle = '#22304a'; x.font = `700 ${tam}px Caveat`;
+  for (const linea of lineas) { x.fillText(linea, izq, y); y += alto; }
+
+  x.textAlign = 'right';
+  x.font = `700 ${tam}px Caveat`;
+  x.fillText('Con cariño,', px + pw - 60, py + ph - 130);
+  x.fillStyle = ocultar ? '#8a7a6a' : '#22304a';
+  x.fillText(ocultar ? 'alguien especial 🤫' : carta.de, px + pw - 60, py + ph - 60);
+
+  // estampilla
+  x.fillStyle = '#fff'; x.fillRect(px + pw - 170, py + 30, 130, 150);
+  x.fillStyle = '#146b45'; x.fillRect(px + pw - 160, py + 40, 110, 130);
+  x.font = '64px sans-serif'; x.textAlign = 'center'; x.fillText('🎄', px + pw - 105, py + 128);
+  x.restore();
+
+  // pie: invitación
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 40px Poppins';
+  x.fillText('🎄 ¿Quieres recibir cartitas tú también?', W / 2, 1710);
+  x.fillStyle = '#e9b949'; x.font = '600 40px Poppins';
+  x.fillText('Crea tu buzón en ' + location.host, W / 2, 1775);
+
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+
+$('btnCompartirCarta').addEventListener('click', async () => {
+  if (!cartaAbierta) return;
+  const boton = $('btnCompartirCarta');
+  boton.disabled = true;
+  try {
+    const blob = await imagenCarta(cartaAbierta, $('ocultarDe').checked);
+    const archivo = new File([blob], 'mi-cartita-de-navidad.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], text: `💌 Mi cartita de Navidad 🎄 Crea tu buzón en ${location.origin}` }).catch(() => {});
+    } else {                                    // computadora o navegador sin compartir: se descarga
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = archivo.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      aviso('🖼️ Imagen descargada. Súbela a tu estado de WhatsApp 📲');
+    }
+  } finally {
+    boton.disabled = false;
+  }
+});
+
 document.querySelectorAll('[data-cerrar]').forEach(el => el.addEventListener('click', () => $('modal').hidden = true));
 addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
 

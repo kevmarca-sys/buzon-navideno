@@ -464,7 +464,7 @@ h1 {
 .cerrar { position: absolute; top: 8px; right: 12px; border: none; background: none; font-size: 1.3rem; cursor: pointer; color: var(--tinta); padding: 6px; }
 
 .aviso {
-  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60;
+  position: fixed; left: 50%; bottom: max(90px, env(safe-area-inset-bottom)); z-index: 60;
   transform: translate(-50%, 40px); opacity: 0; visibility: hidden;
   background: #fff; color: var(--noche); font-weight: 600; padding: 14px 22px; border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0,0,0,.4); font-size: .92rem; text-align: center; width: max-content; max-width: 90vw;
@@ -568,6 +568,27 @@ body.revelando .cuenta-texto { animation: subir .6s ease 1.75s both; }
 @keyframes subir { from { opacity: 0; transform: translateY(18px); } }
 @keyframes cajaGira { from { opacity: 0; transform: perspective(400px) rotateX(-90deg) translateY(-20px); } }
 @keyframes subirPanel { from { opacity: 0; transform: translateY(80px) scale(.95); } }
+
+.btn[hidden] { display: none !important; }
+
+/* compartir carta abierta */
+.compartir-carta { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; font-family: 'Poppins', sans-serif; line-height: 1.4; }
+.ocultar-de { font-size: .85rem; color: #5a5146; display: flex; align-items: center; gap: 8px; justify-content: center; cursor: pointer; }
+.ocultar-de input { width: 18px; height: 18px; accent-color: var(--rojo); }
+
+/* acceso rápido a mi buzón */
+.mi-buzon-flotante {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 44;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: #fff; color: var(--noche); text-decoration: none; font-weight: 700; font-size: .95rem;
+  padding: 12px 22px; border-radius: 40px; border: 3px solid var(--dorado);
+  box-shadow: 0 6px 0 #b8892a, 0 14px 30px rgba(0,0,0,.45);
+  animation: flotarBoton 2.4s ease-in-out infinite;
+}
+.mi-buzon-flotante small { font-weight: 400; opacity: .7; font-size: .85rem; }
+.mi-buzon-flotante[hidden] { display: none; }
+@keyframes flotarBoton { 50% { transform: translate(-50%, -5px); } }
+body:not(.entrada) .mi-buzon-flotante { opacity: 0; }
 
 /* campo trampa para bots: invisible para personas */
 .trampa { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
